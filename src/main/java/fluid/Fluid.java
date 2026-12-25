@@ -9,10 +9,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import org.lwjgl.glfw.GLFW;
 
 public class Fluid implements ClientModInitializer {
-    public static final boolean[] on = new boolean[22];
+    public static final boolean[] on = new boolean[26];
     private static final java.nio.file.Path CFG = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("fluid.txt");
     private final java.util.ArrayDeque<Long> clicks = new java.util.ArrayDeque<>();
     private boolean mouseWas;
+
+    private static final long STARTED = System.currentTimeMillis();
 
     static void save() {
         StringBuilder b = new StringBuilder();
@@ -93,6 +95,11 @@ public class Fluid implements ClientModInitializer {
             if (on[12]) l.add(String.format("%.1f bl/s", Math.hypot(p.getX() - p.xo, p.getZ() - p.zo) * 20));
             if (on[13]) l.add("Światło " + mc.level.getMaxLocalRawBrightness(p.blockPosition()));
 
+            if (on[22]) { long m = (now - STARTED) / 60000; l.add("Sesja " + m / 60 + "h " + m % 60 + "min"); }
+            if (on[23]) l.add("Totemy " + count(p, net.minecraft.world.item.Items.TOTEM_OF_UNDYING));
+            if (on[24]) l.add("Strzały " + count(p, net.minecraft.world.item.Items.ARROW));
+            if (on[25] && mc.screen == null) g.fill(g.guiWidth() / 2 - 1, g.guiHeight() / 2 - 1, g.guiWidth() / 2 + 1, g.guiHeight() / 2 + 1, Cfg.accent());
+
             int color = on[18] ? 0xFF000000 | java.awt.Color.HSBtoRGB(now % 4000 / 4000f, 0.5f, 1f) : 0xFFFFFFFF;
             float sc = Cfg.scale();
             g.pose().pushMatrix();
@@ -108,6 +115,15 @@ public class Fluid implements ClientModInitializer {
             }
             g.pose().popMatrix();
         });
+    }
+
+    private static int count(net.minecraft.world.entity.player.Player p, net.minecraft.world.item.Item item) {
+        int n = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            var s = p.getInventory().getItem(i);
+            if (s.is(item)) n += s.getCount();
+        }
+        return n;
     }
 
     private static boolean down(Minecraft mc) {
