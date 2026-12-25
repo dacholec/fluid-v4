@@ -40,7 +40,7 @@ public class FluidTitle extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics g, int mx, int my, float delta) {
-        g.fillGradient(0, 0, width, height, 0xFF0B0B14, Cfg.flag(8) ? 0xFF1B1238 : 0xFF0B0B14);
+        g.fillGradient(0, 0, width, height, 0xFF1D4E7A, Cfg.flag(8) ? 0xFF8CCBEA : 0xFF1D4E7A);
     }
 
     @Override
@@ -60,6 +60,8 @@ public class FluidTitle extends Screen {
             g.fill(x - 1, y + len, x + 2, y + len + 3, Cfg.tint(0x60));
         }
 
+        int dr = 13;
+        Drop.draw(g, width / 2 - font.width("F L U I D") * 2 - dr - 10, (int) ((in ? height / 2f : height * 0.22f) - dr * 1.8f + Math.sin(now / 600.0) * 3), dr);
         float a = ease(in ? time / 1.2f : 1);
         int alpha = Math.max(8, (int) (a * 255)) << 24;
         float ly = in ? height / 2f : height * 0.22f;
@@ -67,10 +69,10 @@ public class FluidTitle extends Screen {
         big(g, "F L U I D", width / 2f, ly, 4f, alpha | 0xE8E0FF);
 
         if (!in) for (int i = 0; i < 5; i++) {
-            float e = ease((time * Cfg.speed() - i * 0.07f) / 0.4f);
+            float e = ease((time * Cfg.speed() - i * 0.08f) / 0.6f);
             int y = by(i) + (int) ((1 - e) * 30);
             boolean over = over(mx, my, i);
-            hover[i] += ((over ? 1 : 0) - hover[i]) * Math.min(1, dt * 14);
+            hover[i] += ((over ? 1 : 0) - hover[i]) * (1 - (float) Math.exp(-dt * 12));
             int grow = Math.round(hover[i] * 4);
             MenuScreen.round(g, width / 2 - 80 - grow, y, 160 + grow * 2, 22, ((int) (28 + hover[i] * 60) << 24) | (Cfg.accent() & 0xFFFFFF));
             if (e > 0.1f) g.drawCenteredString(font, NAMES[i], width / 2, y + 7, ((int) (e * 255) << 24) | 0xFFFFFF);
