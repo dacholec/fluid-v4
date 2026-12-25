@@ -1,0 +1,1 @@
+{"providers":[{"type":"reference","id":"minecraft:include/space"},{"type":"ttf","file":"fluid:fluid.ttf","size":10,"oversample":4,"shift":[0,0.5]},{"type":"reference","id":"minecraft:include/default","filter":{"uniform":false}},{"type":"reference","id":"minecraft:include/unifont"}]}
