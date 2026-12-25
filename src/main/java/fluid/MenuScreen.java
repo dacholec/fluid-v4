@@ -16,16 +16,25 @@ public class MenuScreen extends Screen {
     }
 
     private static final String[] CATS = {"Wszystkie", "HUD", "Gracz", "Widok", "Czat"};
+    private static final String[] ICONS = {"▦", "▣", "☺", "◉", "✉"};
     private static int cat = 0;
     private final List<Mod> mods = new ArrayList<>();
     private final long opened = System.currentTimeMillis();
     private double scroll, target;
+    private String query = "";
     private int x, y, w, h;
+    private static final int SIDE = 108, ROW = 28;
+    private static final String DESCS = "Licznik FPS=Klatki na sekundę;Koordynaty=Pozycja XYZ;Kierunek=Strona świata;Zegar=Aktualna godzina;Ping=Opóźnienie serwera;CPS=Kliknięcia na sekundę;Klawisze WASD=Wciśnięte klawisze;Trwałość przedmiotu=Stan narzędzia;Trwałość zbroi=Stan pancerza;Pamięć RAM=Zużycie pamięci;Spotify=Aktualny utwór;Dzień gry=Numer dnia;Prędkość=Bloki na sekundę;Poziom światła=Jasność w miejscu;Auto sprint=Biegnij bez klawisza;Zoom (C)=Przybliżenie pod C;Cień tekstu=Cień napisów HUD;Tło HUD=Tło pod napisami;Tęczowy kolor=Zmienne kolory;Dynamic Island=Wyspa u góry;Intro=Animacja startowa;Czas sesji=Jak długo grasz;Totemy=Liczba totemów;Strzały=Liczba strzał;Kropka celownika=Punkt na środku";
+
+    private static String desc(String name) {
+        for (String d : DESCS.split(";")) if (d.startsWith(name + "=")) return d.substring(name.length() + 1);
+        return "Ustawienie gry";
+    }
 
     public MenuScreen() {
         super(Component.literal("fluid"));
         Options o = Minecraft.getInstance().options;
-        String[] own = "Licznik FPS,Koordynaty,Kierunek,Zegar,Ping,CPS,Klawisze WASD,Trwałość przedmiotu,Trwałość zbroi,Pamięć RAM,Spotify,Dzień gry,Prędkość,Poziom światła,Auto sprint,Zoom (C),Cień tekstu,Tło HUD,Tęczowy kolor,(róg HUD w Wygląd),Dynamic Island,Intro".split(",");
+        String[] own = "Licznik FPS,Koordynaty,Kierunek,Zegar,Ping,CPS,Klawisze WASD,Trwałość przedmiotu,Trwałość zbroi,Pamięć RAM,Spotify,Dzień gry,Prędkość,Poziom światła,Auto sprint,Zoom (C),Cień tekstu,Tło HUD,Tęczowy kolor,(róg HUD w Wygląd),Dynamic Island,Intro,Czas sesji,Totemy,Strzały,Kropka celownika".split(",");
         for (int i = 0; i < own.length; i++) if (i != 19) mods.add(new Mod(i == 14 ? "Gracz" : i == 15 ? "Widok" : "HUD", own[i], i, null));
         add("Gracz", "Auto skok", o.autoJump());
         add("Gracz", "Kucanie przełączane", o.toggleCrouch());
@@ -45,7 +54,8 @@ public class MenuScreen extends Screen {
     private void add(String c, String n, OptionInstance<Boolean> v) { mods.add(new Mod(c, n, -1, v)); }
 
     private List<Mod> shown() {
-        return mods.stream().filter(m -> cat == 0 || m.cat.equals(CATS[cat])).toList();
+        String q = query.toLowerCase();
+        return mods.stream().filter(m -> (cat == 0 || m.cat.equals(CATS[cat])) && m.name.toLowerCase().contains(q)).toList();
     }
 
     /** Szkło: cień, tafla z zaokrągleniem, jasna krawędź i połysk u góry. */
@@ -77,74 +87,82 @@ public class MenuScreen extends Screen {
 
     @Override
     protected void init() {
-        w = Math.min(420, width - 20);
-        h = Math.min(250, height - 20);
+        w = Math.min(440, width - 16);
+        h = Math.min(260, height - 16);
         x = (width - w) / 2;
         y = (height - h) / 2;
     }
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float delta) {
-        float t = Math.min(1f, (System.currentTimeMillis() - opened) * Cfg.speed() / 250f);
-        float ease = 1 - (1 - t) * (1 - t) * (1 - t);
-        scroll += (target - scroll) * 0.25;
+        float t = Math.min(1f, (System.currentTimeMillis() - opened) * Cfg.speed() / 450f);
+        float ease = 1 - (float) Math.pow(1 - t, 5);
+        scroll += (target - scroll) * Math.min(1f, delta * 0.45f);
         g.pose().pushMatrix();
-        g.pose().translate(0f, (1 - ease) * 40f);
+        g.pose().translate(width / 2f, height / 2f);
+        g.pose().scale(0.92f + 0.08f * ease, 0.92f + 0.08f * ease);
+        g.pose().translate(-width / 2f, -height / 2f);
 
-        round(g, x, y, w, h, (Cfg.panel(0) >>> 1 & 0x7F000000) | 0x2A2A3A);
-        g.drawString(font, "fluid client", x + 12, y + 12, Cfg.accent());
-        for (int i = 0; i < CATS.length; i++) {
-            int cy = y + 34 + i * 20;
-            if (i == cat) round(g, x + 6, cy, 98, 18, Cfg.tint(0x50));
-            else if (in(mx, my, x + 6, cy, 98, 18)) round(g, x + 6, cy, 98, 18, 0x20FFFFFF);
-            g.drawString(font, CATS[i], x + 14, cy + 5, 0xFFFFFFFF);
-        }
+        round(g, x, y, w, h, 0xF014151C);
+        Drop.draw(g, x + 18, y + 9, 6);
+        g.drawString(font, "fluid", x + 30, y + 11, 0xFFFFFFFF);
+        g.drawString(font, "wersja 2.5", x + 30, y + 21, 0xFF6F7385);
+        g.fill(x + SIDE, y + 8, x + SIDE + 1, y + h - 8, 0x18FFFFFF);
+        g.drawString(font, "FUNKCJE", x + 10, y + 38, 0xFF6F7385);
+        for (int i = 0; i < CATS.length; i++) item(g, mx, my, y + 50 + i * 19, ICONS[i] + "  " + CATS[i], i == cat);
+        item(g, mx, my, y + 149, "⚙  Wygląd", false);
 
-        g.drawString(font, "⚙ Wygląd", x + 14, y + 139, Cfg.accent());
-
-        // karta Spotify
-        int sy = y + h - 62;
-        round(g, x + 6, sy, 98, 56, Cfg.tint(0x30));
+        int sy = y + h - 48;
+        round(g, x + 6, sy, SIDE - 12, 42, Cfg.tint(0x28));
+        g.enableScissor(x + 11, sy, x + SIDE - 11, sy + 20);
         String song = Spotify.song;
-        int off = Math.max(0, font.width(song) - 86);
+        int off = Math.max(0, font.width(song) - (SIDE - 22));
         int move = off == 0 ? 0 : (int) Math.min(off, Math.max(0, (System.currentTimeMillis() / 40) % (off + 60) - 30));
-        g.enableScissor(x + 12, sy, x + 98, sy + 24);
-        g.drawString(font, song, x + 12 - move, sy + 8, 0xFFFFFFFF);
+        g.drawString(font, song, x + 11 - move, sy + 7, 0xFFFFFFFF);
         g.disableScissor();
         String[] btn = {"⏮", "⏯", "⏭"};
-        for (int i = 0; i < 3; i++) {
-            round(g, x + 14 + i * 29, sy + 30, 24, 18, in(mx, my, x + 14 + i * 29, sy + 30, 24, 18) ? Cfg.tint(0x80) : 0x30FFFFFF);
-            g.drawCenteredString(font, btn[i], x + 26 + i * 29, sy + 35, 0xFFFFFFFF);
-        }
+        for (int i = 0; i < 3; i++) g.drawCenteredString(font, btn[i], x + 26 + i * 28, sy + 26,
+            in(mx, my, x + 14 + i * 28, sy + 22, 24, 16) ? Cfg.accent() : 0xFFFFFFFF);
 
-        int gx = x + 112, cw = (w - 124) / 2;
+        int gx = x + SIDE + 10, cw = (w - SIDE - 26) / 2;
+        g.drawString(font, CATS[cat], gx, y + 12, 0xFFFFFFFF);
+        g.drawString(font, query.isEmpty() ? "Pisz, aby szukać ⌕" : query + "_", x + w - 110, y + 12, 0xFF6F7385);
+        g.fill(gx, y + 28, x + w - 10, y + 29, 0x18FFFFFF);
         List<Mod> list = shown();
-        g.enableScissor(gx, y + 8, x + w - 6, y + h - 8);
+        g.enableScissor(gx, y + 32, x + w - 6, y + h - 8);
         for (int i = 0; i < list.size(); i++) {
             Mod m = list.get(i);
-            int cx = gx + i % 2 * (cw + 6), cy = y + 8 + i / 2 * 34 - (int) scroll;
-            round(g, cx, cy, cw, 30, in(mx, my, cx, cy, cw, 30) ? 0x40FFFFFF : 0x18FFFFFF);
-            g.drawString(font, m.name, cx + 8, cy + 6, m.on() ? Cfg.accent() : 0xFFFFFFFF);
-            g.drawString(font, m.on() ? "włączone" : "wyłączone", cx + 8, cy + 18, 0xFF888899);
+            int cx = gx + i % 2 * (cw + 6), cy = y + 32 + i / 2 * ROW - (int) scroll;
+            if (in(mx, my, cx, cy, cw, ROW - 2)) round(g, cx, cy, cw, ROW - 2, 0x14FFFFFF);
+            g.drawString(font, m.name, cx + 5, cy + 4, m.on() ? Cfg.accent() : 0xFFE8E9F0);
+            g.drawString(font, desc(m.name), cx + 5, cy + 15, 0xFF6F7385);
+            round(g, cx + cw - 9, cy + 6, 5, 5, m.on() ? Cfg.accent() : 0x30FFFFFF);
+            g.fill(cx + 5, cy + ROW - 2, cx + cw - 5, cy + ROW - 1, 0x10FFFFFF);
         }
         g.disableScissor();
         g.pose().popMatrix();
+    }
+
+    private void item(GuiGraphics g, int mx, int my, int iy, String text, boolean active) {
+        if (active) round(g, x + 6, iy, SIDE - 12, 17, Cfg.tint(0xB0));
+        else if (in(mx, my, x + 6, iy, SIDE - 12, 17)) round(g, x + 6, iy, SIDE - 12, 17, 0x18FFFFFF);
+        g.drawString(font, text, x + 13, iy + 5, active ? 0xFFFFFFFF : 0xFFC4C6D2);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
         double mx = e.x(), my = e.y();
         for (int i = 0; i < CATS.length; i++)
-            if (in(mx, my, x + 6, y + 34 + i * 20, 98, 18)) { cat = i; scroll = target = 0; return true; }
-        if (in(mx, my, x + 6, y + 134, 98, 18)) { minecraft.setScreen(new LookScreen(this)); return true; }
+            if (in(mx, my, x + 6, y + 50 + i * 19, SIDE - 12, 17)) { cat = i; scroll = target = 0; return true; }
+        if (in(mx, my, x + 6, y + 149, SIDE - 12, 17)) { minecraft.setScreen(new LookScreen(this)); return true; }
         int[] keys = {0xB1, 0xB3, 0xB0};
         for (int i = 0; i < 3; i++)
-            if (in(mx, my, x + 14 + i * 29, y + h - 32, 24, 18)) { Spotify.key(keys[i]); return true; }
+            if (in(mx, my, x + 14 + i * 28, y + h - 26, 24, 16)) { Spotify.key(keys[i]); return true; }
         List<Mod> list = shown();
-        int gx = x + 112, cw = (w - 124) / 2;
+        int gx = x + SIDE + 10, cw = (w - SIDE - 26) / 2;
         for (int i = 0; i < list.size(); i++) {
             Mod m = list.get(i);
-            if (in(mx, my, x, y + 8, w, h - 16) && in(mx, my, gx + i % 2 * (cw + 6), y + 8 + i / 2 * 34 - (int) scroll, cw, 30)) {
+            if (in(mx, my, gx, y + 32, w - SIDE - 16, h - 40) && in(mx, my, gx + i % 2 * (cw + 6), y + 32 + i / 2 * ROW - (int) scroll, cw, ROW - 2)) {
                 if (m.van == null) { Fluid.on[m.own] = !Fluid.on[m.own]; Fluid.save(); }
                 else { m.van.set(!m.van.get()); Minecraft.getInstance().options.save(); }
                 return true;
@@ -154,9 +172,22 @@ public class MenuScreen extends Screen {
     }
 
     @Override
+    public boolean charTyped(net.minecraft.client.input.CharacterEvent e) {
+        if (query.length() < 16) query += e.codepointAsString();
+        scroll = target = 0;
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent e) {
+        if (e.key() == 259 && !query.isEmpty()) { query = query.substring(0, query.length() - 1); return true; }
+        return super.keyPressed(e);
+    }
+
+    @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-        int max = Math.max(0, (shown().size() + 1) / 2 * 34 - (h - 16));
-        target = Math.max(0, Math.min(max, target - sy * 34));
+        int max = Math.max(0, (shown().size() + 1) / 2 * ROW - (h - 40));
+        target = Math.max(0, Math.min(max, target - sy * ROW));
         return true;
     }
 
