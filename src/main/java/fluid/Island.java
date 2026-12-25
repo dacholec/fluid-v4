@@ -33,7 +33,7 @@ public class Island {
         }
         boolean open = pinned || GLFW.glfwGetKey(mc.getWindow().handle(), GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS;
         String song = Fluid.on[10] && Cfg.flag(11) ? Spotify.song : "";
-        int wantW = mc.font.width(top) + 24;
+        int wantW = mc.font.width(top) + 34;
         if (open) wantW = Math.max(wantW, Math.max(mc.font.width(more), mc.font.width(song)) + 24);
         float k = 1 - (float) Math.exp(-(now - last) * Cfg.speed() / 70.0);
         last = now;
@@ -47,7 +47,8 @@ public class Island {
         bottom = 4 + h;
         g.enableScissor(x, 4, x + w, 4 + h);
         int cx = g.guiWidth() / 2;
-        g.drawCenteredString(mc.font, top, cx, 8, 0xFFFFFFFF);
+        Drop.draw(g, x + 8, 7, 3);
+        g.drawCenteredString(mc.font, top, cx + 4, 8, 0xFFFFFFFF);
         g.drawCenteredString(mc.font, more, cx, 21, Cfg.accent());
         g.drawCenteredString(mc.font, song, cx, 33, 0xFF9DF0B0);
         g.disableScissor();
