@@ -12,11 +12,11 @@ public class Cfg {
         {"lewy górny", "prawy górny", "lewy dolny", "prawy dolny"}, {"75%", "100%", "125%", "150%"}, {"Low", "Medium", "High", "Custom"},
         {"0", "18", "36", "72"}, {"wył", "wł"}, {"szybkie", "normalne", "wolne"}, {"wył", "wł"},
         {"wył", "wł"}, {"wył", "wł"}, {"wył", "wł"}, {"wył", "wł"}};
-    private static final int[] DEF = {0, 3, 0, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1};
-    private static final int[] COLORS = {0xB79CFF, 0x5AB8FF, 0x6EE7B7, 0xFF8FC7, 0xFFC15A, 0xFF6B6B, 0x7C9CFF, 0xF2F2F7};
+    private static final int[] DEF = {1, 3, 0, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1};
+    private static final int[] COLORS = {0xB79CFF, 0x7FD4FF, 0x6EE7B7, 0xFF8FC7, 0xFFC15A, 0xFF6B6B, 0x7C9CFF, 0xF2F2F7};
     public static int custom = 0x8866FF;
     public static final int[] v = DEF.clone();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("fluid-look.txt");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("fluid-look2.txt");
 
     static String label(int i) { return LABELS[i][v[i]]; }
     static boolean flag(int i) { return v[i] == 1; }
